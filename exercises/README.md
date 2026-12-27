@@ -1,0 +1,32 @@
+# Exercises: let an agent work until a check passes
+
+Three starter kits. Each is a task and a set of guardrails, not a solution. You give an agent (Codex, Claude Code or similar) a copy of one kit folder and let it work until the kit's `check.py` passes. Then you read the result critically, because the check cannot do that for you.
+
+All data in the kits is synthetic. Nothing in them is real, personal or unpublished.
+
+## How to do it
+
+1. Pick one kit from the table below.
+2. Copy the kit folder out of this repository, to a place of your own. Do not work inside the repository, so that your copy of it stays as it came.
+3. Open your agent in the copy. Make sure it can run Python 3 (no packages are needed).
+4. Open `TASK.md` in the copy, and send the agent the request under "First request to copy". Choose a level that suits you: each `TASK.md` has "first time", "comfortable" and "experienced".
+5. When the agent says it is done, run `python check.py` yourself (`python3` on some systems). Do not take its word for it.
+6. Read the result with a critical eye. Passing the check is the start of the review, not the end.
+
+If you only chat with AI, you can do the same with copy and paste: give the chat the contents of `TASK.md` and `AGENTS.md` and the files it needs, and run the code it gives you. It is slower, but the check works the same way.
+
+## The kits
+
+| Kit | You make | Time to first result | Needs from you |
+| --- | --- | --- | --- |
+| [1-tool](1-tool/TASK.md) | A small tool that cleans 14 messy measurement files into one table and a log | About 30 to 45 minutes | Nothing; the data is included |
+| [2-brief](2-brief/TASK.md) | A one to two page research brief where every claim traces to a paper | About 45 to 60 minutes | A question of your own and 3 to 8 papers you have read |
+| [3-explore](3-explore/TASK.md) | An offline web page for exploring a benchmark, and three findings | About 30 to 60 minutes | Nothing; the data is included, and a browser to open the page |
+
+"First result" means a version that passes the check at the first level. The higher levels take as long as you give them.
+
+## Things to know
+
+- The agent is told not to change the check or the data. If it does anyway, the check is meaningless; look at the folder when you finish.
+- Agents run code and write files in the folder you give them. Give them the copy, not your own work.
+- Do not put unpublished results, personal data or anything you may not share into a kit if your agent sends it to an online service.

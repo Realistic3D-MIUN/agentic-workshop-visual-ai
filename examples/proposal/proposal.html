@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Seeing each other across distance: multi-camera light field capture for 3D telepresence</title><style>
+:root { --blue:#0D76BD; --ink:#1d2733; --soft:#e8f2fa; --grey:#5b6773; }
+* { box-sizing:border-box; }
+html { background:#d9dee3; }
+body { margin:0; font-family:"Palatino Linotype",Palatino,"Book Antiqua",serif; font-size:10.5pt;
+  line-height:1.42; color:var(--ink); }
+.page { width:210mm; height:296.5mm; margin:8mm auto; background:#fff; padding:15mm 17mm 12mm;
+  overflow:hidden; position:relative; }
+h1,h2,.sub,.meta,.notice,th,.foot,.ref b { font-family:Arial,Helvetica,sans-serif; }
+h1 { font-size:19pt; line-height:1.18; color:var(--blue); margin:0 0 2mm; }
+.sub { font-size:9.6pt; color:var(--grey); margin:0 0 3.5mm; }
+.notice { font-size:9.2pt; line-height:1.35; background:var(--soft); border-left:1.6mm solid var(--blue);
+  padding:2.4mm 3.5mm; margin:0 0 3mm; }
+.meta { font-size:9pt; color:var(--grey); border-bottom:0.3mm solid var(--blue); padding-bottom:2.4mm;
+  margin:0 0 1mm; }
+h2 { font-size:12pt; color:var(--blue); margin:4.2mm 0 1.2mm; }
+p { margin:0 0 2.2mm; text-align:left; }
+ul { margin:0 0 1.8mm; padding-left:5mm; }
+li { margin:0 0 0.9mm; }
+.cite { color:var(--blue); }
+table { border-collapse:collapse; width:100%; font-family:Arial,Helvetica,sans-serif; font-size:9.8pt;
+  margin:1.5mm 0 2mm; }
+th,td { padding:1.2mm 2.4mm; border-bottom:0.2mm solid #c3d4e2; text-align:left; }
+th { background:var(--blue); color:#fff; font-weight:bold; }
+td.n,th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+tr.total td { font-weight:bold; border-top:0.5mm solid var(--blue); background:var(--soft); }
+.ref { margin:0 0 1.2mm; font-size:9.4pt; padding-left:7mm; text-indent:-7mm; }
+.ref b { color:var(--blue); display:inline-block; width:7mm; text-indent:0; }
+.ph { color:var(--grey); }
+.foot { position:absolute; left:17mm; right:17mm; bottom:6mm; font-size:7.6pt; color:var(--grey);
+  display:flex; justify-content:space-between; border-top:0.2mm solid #c3d4e2; padding-top:1.5mm; }
+@page { size:A4; margin:0; }
+@media print { html { background:#fff; } .page { margin:0; page-break-after:always; break-after:page; } .page:last-child { page-break-after:auto; break-after:auto; } }
+</style></head><body>
+<section class="page" id="page-1"><h1>Seeing each other across distance: multi-camera light field capture for 3D telepresence</h1>
+<p class="sub">Proposal to Call 2027:1 of the Nordic Foundation for Immersive Media Research (NFIMR)</p>
+<p class="notice"><b>Invented material.</b>  The funder (NFIMR), the call (2027:1) and the budget are invented for an exercise, and no real application is made here. Every reference is a placeholder to be replaced by the applicant after reading the source.</p>
+<p class="meta">Applicant: to be named by the applicant  |  Project period: 24 months  |  Currency: Swedish kronor (SEK)</p>
+<h2>Summary</h2>
+<p>We will build a capture rig of sixteen synchronised cameras that records a person as a light field, and a software pipeline that turns the recording into a view-dependent 3D image sent over an ordinary network link in real time. The aim is that two people in different rooms can look at each other and perceive correct depth, parallax and eye contact without wearing a headset. The project runs for 24 months and ends with a user study of paired participants. The results are an open rig design, an open pipeline, and measured limits on latency, bandwidth and perceived quality.</p>
+<h2>Background</h2>
+<p>A light field records the radiance along rays through a scene, so that new views can be rendered from the recorded rays <span class="cite">[R1]</span>. Arrays of cameras have been used to capture light fields of both still and moving scenes <span class="cite">[R2]</span>. Compression of multi-view video exploits the similarity between neighbouring cameras <span class="cite">[R3]</span>. Telepresence systems with eye contact and correct perspective have been built, but they needed special displays or many cameras <span class="cite">[R4]</span>, <span class="cite">[R5]</span>. Learned scene representations can fill the gaps between sparse cameras <span class="cite">[R6]</span>. Whether these methods can be combined within a real-time, low-bandwidth budget is still open <span class="cite">[R3]</span>, <span class="cite">[R6]</span>.</p>
+<h2>Objectives</h2>
+<ul><li>O1. Build a rig of sixteen synchronised cameras that captures a seated person at 30 frames per second.</li><li>O2. Reach an end-to-end latency below 150 ms between two sites.</li><li>O3. Keep the stream below 50 Mbit/s in each direction.</li><li>O4. Show in a user study that viewers rate depth and eye contact higher than in a single-camera video call.</li></ul>
+<h2>Method</h2>
+<p>The rig is a half ring of cameras at head height, spaced so that neighbouring views overlap by at least two thirds. A hardware trigger synchronises exposure, and each camera is calibrated against a shared target before every session.</p>
+<p>The pipeline has three stages. First, a depth estimate is made per camera and fused into one model of the head and shoulders. Second, the model and a small set of key views are compressed together, so that views between cameras are rebuilt at the receiver. Third, the receiver renders the view for the tracked eye position of the viewer on an ordinary stereo display.</p>
+<p>We measure latency with a flashing marker seen by a camera at both ends, bandwidth at the network interface, and quality with a panel of 24 paired participants who each hold a ten-minute conversation in three conditions. The order of conditions is balanced, and the analysis plan is fixed before the first session.</p><div class="foot"><span>Proposal to Call 2027:1 (invented call, invented funder)</span><span>Page 1 of 2</span></div></section>
+<section class="page" id="page-2"><h2>Work plan</h2>
+<ul><li>WP1, months 1 to 6: rig design, build and calibration. Output: working rig and open drawings.</li><li>WP2, months 4 to 14: depth fusion and compression. Output: first end-to-end pipeline on one site.</li><li>WP3, months 12 to 20: two-site link and latency tuning. Output: measured latency and bandwidth.</li><li>WP4, months 18 to 24: user study, analysis and release. Output: study report and open release.</li></ul>
+<p>Milestones fall at months 6 (rig works), 14 (pipeline works), 20 (link meets O2 and O3) and 24 (study done). If the latency goal is missed at month 20, WP4 runs with the best measured setting and reports the gap.</p>
+<h2>Budget</h2>
+<p>Costs are in Swedish kronor (SEK). The total requested is 1&nbsp;440&nbsp;000 SEK, which is below the ceiling of the call. Personnel is one postdoctoral researcher at 24 months and one engineer at 12 months. Overheads are charged at about 17 percent of direct costs, and the figure is invented like the rest of the budget.</p>
+<table><tr><th>Cost item</th><th class=n>Amount (SEK)</th></tr><tr><td>Personnel</td><td class=n>780&nbsp;000</td></tr><tr><td>Cameras, trigger hardware and computers</td><td class=n>360&nbsp;000</td></tr><tr><td>Travel, participants and publication</td><td class=n>90&nbsp;000</td></tr><tr><td>Overheads</td><td class=n>210&nbsp;000</td></tr><tr class=total><td>Total</td><td class=n>1&nbsp;440&nbsp;000</td></tr></table>
+<h2>References</h2>
+<p class="ref"><b>R1</b><span class="ph"><i>Placeholder, to be replaced by the applicant after reading the source.</i></span> Intended topic: the light field as a representation of radiance.</p>
+<p class="ref"><b>R2</b><span class="ph"><i>Placeholder, to be replaced by the applicant after reading the source.</i></span> Intended topic: capture of light fields with camera arrays.</p>
+<p class="ref"><b>R3</b><span class="ph"><i>Placeholder, to be replaced by the applicant after reading the source.</i></span> Intended topic: compression of multi-view video.</p>
+<p class="ref"><b>R4</b><span class="ph"><i>Placeholder, to be replaced by the applicant after reading the source.</i></span> Intended topic: telepresence with eye contact on special displays.</p>
+<p class="ref"><b>R5</b><span class="ph"><i>Placeholder, to be replaced by the applicant after reading the source.</i></span> Intended topic: telepresence with large camera counts.</p>
+<p class="ref"><b>R6</b><span class="ph"><i>Placeholder, to be replaced by the applicant after reading the source.</i></span> Intended topic: learned scene representations from sparse views.</p><div class="foot"><span>Proposal to Call 2027:1 (invented call, invented funder)</span><span>Page 2 of 2</span></div></section>
+</body></html>

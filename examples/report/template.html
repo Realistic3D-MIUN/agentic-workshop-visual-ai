@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stereo depth error versus distance</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --blue: #0D76BD; --ink: #1d232a; --muted: #5a6670; --rule: #cfd8df; }
+  * { box-sizing: border-box; }
+  html { background: #e9edf0; }
+  body { margin: 0; color: var(--ink); font-family: "Palatino Linotype", Palatino, "Book Antiqua", serif;
+         font-size: 10.3pt; line-height: 1.42; }
+  .page { width: 210mm; height: 297mm; padding: 18mm 20mm 16mm; margin: 8mm auto; background: #fff;
+          overflow: hidden; position: relative; page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  @media print { html { background: none; } .page { margin: 0; } }
+  h1, h2, .meta, table, figcaption, .note, .foot { font-family: Arial, Helvetica, sans-serif; }
+  h1 { font-size: 21pt; line-height: 1.15; margin: 0 0 3mm; color: var(--blue); }
+  .meta { font-size: 8.5pt; color: var(--muted); border-bottom: 2px solid var(--blue); padding-bottom: 3mm; margin-bottom: 4mm; }
+  h2 { font-size: 11.5pt; color: var(--blue); margin: 5mm 0 1.5mm; }
+  p { margin: 0 0 2.5mm; text-align: justify; hyphens: none; }
+  .note { background: #eaf3fa; border-left: 3px solid var(--blue); padding: 2.5mm 3.5mm; font-size: 9pt; margin: 0 0 3mm; }
+  .abstract { font-size: 10pt; }
+  figure { margin: 3mm 0 4mm; counter-increment: fig; }
+  figure.small svg { width: 70%; margin: 0 auto; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 8.4pt; color: var(--muted); margin-top: 1.5mm; line-height: 1.35; }
+  figcaption::before { content: "Figure " counter(fig) ". "; font-weight: bold; color: var(--ink); }
+  body { counter-reset: fig; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 2mm 0 1mm; }
+  th { text-align: left; background: var(--blue); color: #fff; padding: 1.4mm 2mm; font-weight: bold; }
+  td { padding: 1.3mm 2mm; border-bottom: 1px solid var(--rule); }
+  tr:nth-child(even) td { background: #f4f8fb; }
+  .tcap { font-family: Arial, sans-serif; font-size: 8.4pt; color: var(--muted); margin-bottom: 3mm; }
+  ul { margin: 0 0 2.5mm; padding-left: 5mm; } li { margin-bottom: 1mm; }
+  .foot { position: absolute; bottom: 8mm; left: 20mm; right: 20mm; font-size: 7.8pt; color: var(--muted);
+          border-top: 1px solid var(--rule); padding-top: 1.5mm; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <h1>How stereo depth error grows with distance for three baselines</h1>
+  <div class="meta">A simulated experiment &middot; every number and figure in this report is generated from <code>data.json</code></div>
+
+  <div class="note"><strong>The data is simulated.</strong> No camera was used and no real scene was measured. The results describe a
+  noise model, not a physical device, and they show what that model implies rather than what any real system achieves.</div>
+
+  <h2>Abstract</h2>
+  <p class="abstract">We simulate a rectified stereo camera pair with {{nbase}} baselines of {{b0}}, {{b1}} and {{b2}} cm and
+  measure how the RMS error of the recovered depth grows with distance from {{zmin}} to {{zmax}} m. At {{zC}} m the RMS error
+  is {{rms_b0_z10}} cm for the shortest baseline and {{rms_b2_z10}} cm for the longest, a ratio of {{ratio_02}}. Fitted log-log
+  slopes lie between {{slope_b2}} and {{slope_b0}}, close to the quadratic growth predicted by first-order error propagation.</p>
+
+  <h2>Background and question</h2>
+  <p>A rectified stereo pair recovers depth as z = f&middot;b/d, where f is the focal length in pixels, b the baseline and d the
+  disparity in pixels. If the disparity carries independent noise of standard deviation &sigma;, first-order propagation gives a depth
+  error of &sigma;<sub>z</sub> &asymp; z&sup2;&sigma;/(f&middot;b). Depth error should therefore grow with the square of distance and fall
+  in proportion to the baseline. We ask how well a simulation that applies the exact, nonlinear formula agrees with this approximation, and
+  how much range each baseline buys.</p>
+
+  <h2>Method</h2>
+  <p>We fixed f at {{f}} px and the disparity noise at &sigma; = {{sigma}} px, Gaussian and independent between trials. For each
+  baseline and each integer distance from {{zmin}} to {{zmax}} m we computed the true disparity, added noise, inverted the formula to
+  obtain a depth estimate and recorded the error against the true depth. Each of the {{nbase}} baselines was run at every distance
+  with {{trials}} trials, from a fixed random seed so that the build is repeatable. We report the root-mean-square (RMS) error. As a
+  usability limit we take an RMS error of at most {{limit}} percent of the distance.</p>
+
+  <figure>
+    {{FIG1}}
+    <figcaption>RMS depth error against distance. Solid lines with markers are the simulation; dashed lines are the first-order prediction
+    z&sup2;&sigma;/(f&middot;b). The curves rise with the square of distance, and a longer baseline lowers them.</figcaption>
+  </figure>
+
+  <div class="foot"><span>Simulated stereo depth error</span><span>Page one of two</span></div>
+</section>
+
+<section class="page">
+  <h2 style="margin-top:0">Results</h2>
+  <p>The table lists the RMS error at three distances, the slope of a straight line fitted to log error against log distance, and the
+  largest tested distance at which the RMS error stays within the limit of {{limit}} percent of distance. The shortest baseline
+  reaches only {{range_b0}} m, the middle baseline {{range_b1}} m and the longest {{range_b2}} m, both of them the end of the tested range.</p>
+  {{TABLE}}
+  <div class="tcap">Table. Summary of the simulation. Slopes near two indicate error growing with the square of distance.</div>
+
+  <p>At {{zC}} m the shortest baseline gives an RMS error of {{rms_b0_z10}} cm, against {{rms_b1_z10}} cm for the middle and
+  {{rms_b2_z10}} cm for the longest. Doubling the baseline from {{b0}} to {{b1}} cm cuts the error by a factor of {{ratio_01}}, and
+  quadrupling it to {{b2}} cm by {{ratio_02}}, as the inverse proportionality to b predicts. The first-order prediction at {{zC}} m is
+  {{th_b0_z10}}, {{th_b1_z10}} and {{th_b2_z10}} cm for the three baselines.</p>
+
+  <figure class="small">
+    {{FIG2}}
+    <figcaption>The same simulation expressed as RMS error in percent of distance, so the curves rise roughly linearly. Dashed lines are
+    the first-order prediction.</figcaption>
+  </figure>
+
+  <h2>Discussion</h2>
+  <p>Across all tested points the simulated RMS error differs from the first-order prediction by at most {{maxdev}} percent, and by at
+  most {{maxdev_near}} percent for distances up to eight metres. The gap opens at long range because a small true disparity makes the
+  inverse formula nonlinear: the first-order prediction then underestimates the error. For the shortest baseline the worst relative error is
+  {{relmax_b0}} percent of distance, for the middle one {{relmax_b1}} and for the longest {{relmax_b2}}.</p>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li>The data is simulated from an idealised model: Gaussian disparity noise of constant size, a perfectly rectified pair and no
+    matching failures, occlusion or calibration error.</li>
+    <li>The disparity noise is the same at every distance and baseline, which real matchers do not guarantee.</li>
+    <li>One random seed was used. The numbers are repeatable but their sampling uncertainty was not estimated.</li>
+  </ul>
+
+  <h2>Reproducing this report</h2>
+  <p>Run <code>python build.py</code>. It reruns the simulation, rewrites <code>data.json</code>, the figures, the numbers in the text and
+  the PDF, then runs <code>test_report.py</code>, which fails if a number or figure no longer matches the data.</p>
+
+  <div class="foot"><span>Data hash {{HASH}}</span><span>Page two of two</span></div>
+</section>
+</body>
+</html>

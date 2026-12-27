@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Capture Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--blue:#0D76BD;--yellow:#FFC212;--ink:#1c2733;--mute:#5d6b7a;--line:#dde3ea;--bg:#f5f7fa;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:14px}
+header{height:56px;display:flex;align-items:center;gap:14px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
+header .mark{width:12px;height:28px;background:var(--yellow);border-radius:2px;box-shadow:12px 0 0 var(--blue)}
+header h1{font-size:20px;margin:0 0 0 14px;font-weight:700;letter-spacing:.2px}
+header .sub{color:var(--mute);margin-left:8px}
+header .spacer{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mute)}
+.seg button.on{background:var(--blue);color:#fff}
+main{display:grid;grid-template-columns:1fr 440px;height:calc(100% - 56px)}
+#stage{position:relative;min-width:0}
+canvas{display:block;width:100%;height:100%}
+#hint{position:absolute;left:20px;bottom:14px;color:var(--mute);font-size:13px;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px}
+#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--yellow);color:#1c2733;font-weight:700;padding:8px 16px;border-radius:20px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+aside{background:#fff;border-left:1px solid var(--line);padding:16px 20px;overflow:auto}
+aside h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin:18px 0 8px}
+aside h2:first-child{margin-top:0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.card .k{font-size:12px;color:var(--mute)}
+.card .v{font-size:24px;font-weight:700;margin-top:2px}
+.card .d{font-size:12px;margin-top:2px;min-height:15px;font-weight:700}
+.good{color:#0b7a3b}.bad{color:#b3261e}
+.btn{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:9px 14px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.yellow{background:var(--yellow);border-color:var(--yellow);color:#1c2733}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.s{display:grid;grid-template-columns:130px 1fr 64px;align-items:center;gap:8px;margin:6px 0;color:var(--ink)}
+label.s output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--blue);width:100%}
+#probe{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;min-height:70px;color:var(--mute)}
+#probe b{color:var(--ink)}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.ramp{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#0D76BD,#bcdcf2 55%,#FFC212)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-3px;margin-right:4px}
+p.note{color:var(--mute);font-size:12.5px;line-height:1.45;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <span class="mark"></span><h1>Capture Planner</h1><span class="sub">multi-camera coverage and triangulation uncertainty</span>
+  <span class="spacer"></span>
+  <div class="seg" id="modeSeg"><button data-m="unc" class="on">Uncertainty</button><button data-m="cov">Coverage</button></div>
+</header>
+<main>
+  <div id="stage"><canvas id="cv"></canvas><div id="banner"></div>
+    </div>
+  <aside>
+    <h2>Result</h2>
+    <div class="cards" id="cards"></div>
+    <h2>Placement</h2>
+    <div class="row">
+      <button class="btn yellow" id="bSuggest">Suggest better placement</button>
+      <button class="btn primary" id="bKeep" style="display:none">Keep it</button>
+      <button class="btn" id="bRevert" style="display:none">Back to mine</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="bAdd">+ Camera</button><button class="btn" id="bRem">- Camera</button>
+      <button class="btn" id="bReset">Reset layout</button>
+    </div>
+    <p class="note" id="sugNote"></p>
+    <h2>Cameras and noise</h2>
+    <label class="s">Field of view<input type="range" id="fov" min="30" max="120" step="1" value="80"><output></output></label>
+    <label class="s">Useful range<input type="range" id="range" min="3" max="14" step="0.5" value="9"><output></output></label>
+    <label class="s">Bearing noise<input type="range" id="sigma" min="0.1" max="2" step="0.1" value="0.5"><output></output></label>
+    <p class="note">Drag a camera to move it, drag its yellow handle to aim it.</p>
+    <h2>Probe</h2>
+    <div id="probe">Move the pointer over the room.</div>
+    <h2>Legend</h2>
+    <div id="legend"></div>
+  </aside>
+</main>
+
+<script>
+/*CORE-START*/
+const Core=(function(){
+const D2R=Math.PI/180;
+const CAP=0.5; // metres: planning cost of a point that cannot be triangulated
+function sees(c,x,y,p){
+  const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);
+  if(d<0.05||d>p.range)return false;
+  let a=Math.atan2(dy,dx)-c.yaw*D2R;a=Math.atan2(Math.sin(a),Math.cos(a));
+  return Math.abs(a)<=p.fov*D2R/2+1e-9;
+}
+// Planar triangulation. Each camera gives a bearing with noise sigma (radians).
+// A bearing at distance d moves the point sideways by d*sigma, so it carries
+// information 1/(d*sigma)^2 along the direction perpendicular to the ray.
+function evalPoint(cams,x,y,p){
+  const s=p.sigma*D2R;let n=0,a=0,b=0,c=0;
+  for(const cam of cams){
+    if(!sees(cam,x,y,p))continue;
+    const dx=x-cam.x,dy=y-cam.y,d=Math.hypot(dx,dy),w=1/(d*d*s*s);
+    const nx=-dy/d,ny=dx/d;n++;a+=w*nx*nx;b+=w*nx*ny;c+=w*ny*ny;
+  }
+  if(n<2)return{n,rms:Infinity,cov:null};
+  const det=a*c-b*b;
+  if(!(det>1e-9*(a+c)*(a+c)))return{n,rms:Infinity,cov:null}; // parallel rays
+  const cov=[c/det,-b/det,a/det]; // xx, xy, yy
+  return{n,rms:Math.sqrt(cov[0]+cov[2]),cov};
+}
+function ellipse(cov){ // 1-sigma axes (m) and angle
+  const [xx,xy,yy]=cov,m=(xx+yy)/2,r=Math.sqrt(((xx-yy)/2)**2+xy*xy);
+  return{a:Math.sqrt(m+r),b:Math.sqrt(Math.max(m-r,0)),ang:0.5*Math.atan2(2*xy,xx-yy)};
+}
+function gridStats(cams,p,room,step){
+  const nx=Math.round(room.w/step),ny=Math.round(room.h/step);
+  let cnt=[0,0,0,0,0,0],tri=0,sum=0,cost=0,worst=0,tot=nx*ny;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const r=evalPoint(cams,(i+.5)*step,(j+.5)*step,p);
+    cnt[Math.min(r.n,5)]++;
+    if(isFinite(r.rms)){tri++;sum+=r.rms;cost+=Math.min(r.rms,CAP);if(r.rms>worst)worst=r.rms}else cost+=CAP;
+  }
+  return{pct1:(tot-cnt[0])/tot,pct2:tri/tot,pct3:(cnt[3]+cnt[4]+cnt[5])/tot,
+    meanRms:tri?sum/tri:Infinity,worst,cost:cost/tot,counts:cnt,cells:tot};
+}
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r())}
+// Simulated annealing on camera positions and aim, same number of cameras, same lens.
+function optimize(start,p,room,opt){
+  opt=opt||{};const rnd=mulberry(opt.seed||7),iters=opt.iters||5000,step=0.25,m=0.15;
+  const cost=c=>gridStats(c,p,room,step).cost;
+  let cur=start.map(c=>({x:c.x,y:c.y,yaw:c.yaw})),cc=cost(cur),best=cur,bc=cc;
+  for(let k=0;k<iters;k++){
+    const f=k/iters,T=0.03*Math.pow(0.02,f),i=Math.floor(rnd()*cur.length);
+    const nc=cur.map(c=>({x:c.x,y:c.y,yaw:c.yaw})),q=nc[i],u=rnd();
+    if(u<0.45){q.x+=gauss(rnd)*(0.9*(1-f)+0.08);q.y+=gauss(rnd)*(0.9*(1-f)+0.08)}
+    else if(u<0.9){q.yaw+=gauss(rnd)*(40*(1-f)+2)}
+    else{q.x=m+rnd()*(room.w-2*m);q.y=m+rnd()*(room.h-2*m);q.yaw=rnd()*360}
+    q.x=Math.min(room.w-m,Math.max(m,q.x));q.y=Math.min(room.h-m,Math.max(m,q.y));
+    q.yaw=((q.yaw%360)+360)%360;
+    const c2=cost(nc);
+    if(c2<cc||rnd()<Math.exp((cc-c2)/T)){cur=nc;cc=c2;if(cc<bc){best=cur;bc=cc}}
+  }
+  return best.map(c=>({x:c.x,y:c.y,yaw:c.yaw}));
+}
+const ROOM={w:8,h:6};
+const DEFAULT_PARAMS={fov:80,range:9,sigma:0.5};
+// A deliberately weak starting layout: all cameras crowd the south-west corner.
+const START=[{x:0.4,y:0.4,yaw:30},{x:1.6,y:0.4,yaw:60},{x:0.4,y:1.6,yaw:10},{x:2.6,y:0.4,yaw:80},{x:0.4,y:2.8,yaw:340}];
+return{sees,evalPoint,ellipse,gridStats,optimize,ROOM,DEFAULT_PARAMS,START,CAP,mulberry};
+})();
+/*CORE-END*/
+</script>
+
+<script>
+(function(){
+if(typeof document==='undefined')return;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const room=Core.ROOM,P={...Core.DEFAULT_PARAMS};
+let cams=Core.START.map(c=>({...c})),pre=null,mode='unc',mouse=null,drag=null,baseline=null,sugStats=null;
+let W=0,H=0,sc=1,ox=0,oy=0;
+const BLUE='#0D76BD',YEL='#FFC212';
+
+function resize(){const r=cv.parentElement.getBoundingClientRect();const dpr=window.devicePixelRatio||1;
+  W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  sc=Math.min((W-100)/room.w,(H-110)/room.h);ox=(W-sc*room.w)/2+10;oy=(H-sc*room.h)/2-4;draw()}
+const wx=x=>ox+x*sc,wy=y=>oy+(room.h-y)*sc;
+const fx=px=>(px-ox)/sc,fy=py=>room.h-(py-oy)/sc;
+
+function lerp(a,b,t){return a+(b-a)*t}
+function hex(h){return[1,3,5].map(i=>parseInt(h.substr(i,2),16))}
+const C0=hex('#0D76BD'),C1=hex('#bcdcf2'),C2=hex('#FFC212');
+function uncColor(r){ // log scale 2 cm .. 50 cm
+  const t=Math.min(1,Math.max(0,Math.log(r/0.02)/Math.log(0.5/0.02)));
+  const [a,b,u]=t<0.55?[C0,C1,t/0.55]:[C1,C2,(t-0.55)/0.45];
+  return[lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u)];
+}
+const COVC=[[226,230,236],[255,236,170],[188,220,242],[96,168,221],[13,118,189],[8,78,130]];
+function heat(){
+  const step=0.1,nx=Math.round(room.w/step),ny=Math.round(room.h/step);
+  const oc=heat.oc||(heat.oc=document.createElement('canvas'));oc.width=nx;oc.height=ny;
+  const g=oc.getContext('2d'),im=g.createImageData(nx,ny);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const r=Core.evalPoint(cams,(i+.5)*step,(j+.5)*step,P);let c;
+    if(mode==='cov')c=COVC[Math.min(r.n,5)];
+    else c=isFinite(r.rms)?uncColor(r.rms):(r.n===1?[255,246,214]:[226,230,236]);
+    const k=((ny-1-j)*nx+i)*4;im.data[k]=c[0];im.data[k+1]=c[1];im.data[k+2]=c[2];im.data[k+3]=255}
+  g.putImageData(im,0,0);
+  ctx.save();ctx.beginPath();ctx.rect(wx(0),wy(room.h),sc*room.w,sc*room.h);ctx.clip();
+  ctx.imageSmoothingEnabled=mode!=='cov';ctx.drawImage(oc,wx(0),wy(room.h),sc*room.w,sc*room.h);ctx.restore();
+}
+function drawCam(c,i,ghost){
+  const x=wx(c.x),y=wy(c.y),a=-c.yaw*Math.PI/180,half=P.fov*Math.PI/360;
+  if(!ghost){
+    ctx.save();ctx.beginPath();ctx.rect(wx(0),wy(room.h),sc*room.w,sc*room.h);ctx.clip();ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,P.range*sc,a-half,a+half);ctx.closePath();
+    ctx.fillStyle='rgba(13,118,189,.05)';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='rgba(13,118,189,.5)';ctx.stroke();ctx.restore();
+  }
+  ctx.save();
+  if(ghost){ctx.setLineDash([4,4]);ctx.strokeStyle='#8b97a5';ctx.fillStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();ctx.restore();return}
+  const hx=x+Math.cos(a)*38,hy=y+Math.sin(a)*38;
+  ctx.strokeStyle='#1c2733';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(hx,hy);ctx.stroke();
+  ctx.fillStyle=YEL;ctx.strokeStyle='#1c2733';ctx.beginPath();ctx.arc(hx,hy,6,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle=BLUE;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.stroke();ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 14px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,x,y+.5);
+  ctx.restore();
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#f5f7fa';ctx.fillRect(0,0,W,H);
+  // soft shadow and grid
+  ctx.save();ctx.shadowColor='rgba(28,39,51,.15)';ctx.shadowBlur=18;ctx.fillStyle='#fff';ctx.fillRect(wx(0),wy(room.h),sc*room.w,sc*room.h);ctx.restore();
+  heat();
+  ctx.strokeStyle='rgba(28,39,51,.14)';ctx.lineWidth=1;ctx.font='12px Arial';ctx.fillStyle='#5d6b7a';ctx.textAlign='center';ctx.textBaseline='top';
+  for(let m=0;m<=room.w;m++){const x=Math.round(wx(m))+.5;ctx.beginPath();ctx.moveTo(x,wy(0));ctx.lineTo(x,wy(room.h));ctx.stroke();ctx.fillText(m+' m',x,wy(0)+8)}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let m=0;m<=room.h;m++){const y=Math.round(wy(m))+.5;ctx.beginPath();ctx.moveTo(wx(0),y);ctx.lineTo(wx(room.w),y);ctx.stroke();ctx.fillText(m+' m',wx(0)-8,y)}
+  ctx.strokeStyle='#1c2733';ctx.lineWidth=3;ctx.strokeRect(wx(0),wy(room.h),sc*room.w,sc*room.h);
+  if(pre)pre.forEach((c,i)=>{ctx.save();ctx.strokeStyle='rgba(28,39,51,.35)';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(wx(c.x),wy(c.y));ctx.lineTo(wx(cams[i].x),wy(cams[i].y));ctx.stroke();ctx.restore();drawCam(c,i,true)});
+  cams.forEach((c,i)=>drawCam(c,i,false));
+  // probe ellipse
+  if(mouse){const r=Core.evalPoint(cams,mouse.x,mouse.y,P);
+    ctx.save();ctx.translate(wx(mouse.x),wy(mouse.y));ctx.strokeStyle='#1c2733';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(8,0);ctx.moveTo(0,-8);ctx.lineTo(0,8);ctx.stroke();
+    if(r.cov){const e=Core.ellipse(r.cov),k=Math.min(sc*12,90/e.a);ctx.rotate(-e.ang);
+      ctx.beginPath();ctx.ellipse(0,0,e.a*k*1,e.b*k*1,0,0,7);ctx.fillStyle='rgba(255,194,18,.55)';ctx.fill();ctx.strokeStyle='#1c2733';ctx.stroke()}
+    ctx.restore();
+    // rays to seeing cameras
+    cams.forEach(c=>{if(Core.sees(c,mouse.x,mouse.y,P)){ctx.save();ctx.strokeStyle='rgba(28,39,51,.55)';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(wx(c.x),wy(c.y));ctx.lineTo(wx(mouse.x),wy(mouse.y));ctx.stroke();ctx.restore()}});
+  }
+}
+const f1=v=>(v*100).toFixed(v*100<10?1:0);
+function stats(c){return Core.gridStats(c,P,room,0.1)}
+function updatePanel(){
+  const s=stats(cams);
+  const ref=pre?sugStats.before:baseline;
+  const card=(k,v,d,hi)=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="d ${d&&d.cls||''}">${d?d.t:''}</div></div>`;
+  const dp=(a,b,unit,hiGood)=>{const df=a-b;if(Math.abs(df)<(unit==='%'?0.05:0.05))return null;
+    const good=hiGood?df>0:df<0;return{cls:good?'good':'bad',t:(df>0?'+':'')+df.toFixed(1)+' '+unit+' vs '+(pre?'yours':'start')}};
+  const pc=x=>(x*100).toFixed(1)+'%';
+  $('cards').innerHTML=
+    card('Seen by 2+ cameras',pc(s.pct2),ref&&dp(s.pct2*100,ref.pct2*100,'%',true))+
+    card('Seen by 3+ cameras',pc(s.pct3),ref&&dp(s.pct3*100,ref.pct3*100,'%',true))+
+    card('Typical error (RMS)',isFinite(s.meanRms)?f1(s.meanRms)+' cm':'none',ref&&isFinite(s.meanRms)&&isFinite(ref.meanRms)&&dp(s.meanRms*100,ref.meanRms*100,'cm',false))+
+    card('Planning cost',(s.cost*100).toFixed(1)+' cm',ref&&dp(s.cost*100,ref.cost*100,'cm',false));
+  $('fov').nextElementSibling.textContent=P.fov+'°';
+  $('range').nextElementSibling.textContent=P.range+' m';
+  $('sigma').nextElementSibling.textContent=P.sigma+'°';
+  $('bKeep').style.display=$('bRevert').style.display=pre?'':'none';
+  $('bSuggest').style.display=pre?'none':'';
+  $('banner').style.display=pre?'block':'none';
+  $('banner').textContent='Showing the suggested placement of the same '+cams.length+' cameras';
+  $('sugNote').textContent=pre?`Planning cost fell from ${(sugStats.before.cost*100).toFixed(1)} to ${(sugStats.after.cost*100).toFixed(1)} cm (${((1-sugStats.after.cost/sugStats.before.cost)*100).toFixed(0)}% lower). Grey dashed circles mark where your cameras were.`:
+    'Planning cost is the mean error over the room, counting any point that fewer than two cameras can triangulate as 50 cm.';
+  legend();
+}
+function legend(){
+  $('legend').innerHTML=mode==='unc'?
+   `<div class="legend"><span>2 cm</span><div class="ramp"></div><span>50 cm +</span></div>
+    <p class="note"><span class="sw" style="background:#fff6d6;border:1px solid #ddd"></span>one camera only &nbsp; <span class="sw" style="background:#e2e6ec"></span>unseen. Neither can be triangulated. The yellow ellipse at the pointer is the 1-sigma error of a point there (enlarged to stay visible).</p>`:
+   `<p class="note">`+[0,1,2,3,4,5].map(n=>`<span class="sw" style="background:rgb(${COVC[n]})"></span>${n===5?'5+':n}`).join(' &nbsp; ')+` cameras see the point.</p>`;
+}
+function probe(){
+  if(!mouse||mouse.x<0||mouse.x>room.w||mouse.y<0||mouse.y>room.h){$('probe').innerHTML='Move the pointer over the room.';return}
+  const r=Core.evalPoint(cams,mouse.x,mouse.y,P);
+  let t=`<b>(${mouse.x.toFixed(2)}, ${mouse.y.toFixed(2)}) m</b> &middot; seen by <b>${r.n}</b> camera${r.n===1?'':'s'}<br>`;
+  if(r.cov){const e=Core.ellipse(r.cov);t+=`RMS error <b>${f1(r.rms)} cm</b><br>Ellipse axes ${f1(e.a)} x ${f1(e.b)} cm`}
+  else t+=r.n<2?'Not enough views to triangulate.':'The views are parallel: depth is undetermined.';
+  $('probe').innerHTML=t;
+}
+function refresh(){draw();updatePanel();probe()}
+function pos(e){const r=cv.getBoundingClientRect();return{px:e.clientX-r.left,py:e.clientY-r.top}}
+cv.addEventListener('mousedown',e=>{const{px,py}=pos(e);
+  for(let i=cams.length-1;i>=0;i--){const c=cams[i],a=-c.yaw*Math.PI/180;
+    if(Math.hypot(px-(wx(c.x)+Math.cos(a)*38),py-(wy(c.y)+Math.sin(a)*38))<11){drag={i,t:'aim'};return}
+    if(Math.hypot(px-wx(c.x),py-wy(c.y))<17){drag={i,t:'move'};return}}});
+window.addEventListener('mouseup',()=>{drag=null});
+cv.addEventListener('mousemove',e=>{const{px,py}=pos(e);mouse={x:fx(px),y:fy(py)};
+  if(drag){const c=cams[drag.i];
+    if(drag.t==='move'){c.x=Math.min(room.w-.1,Math.max(.1,mouse.x));c.y=Math.min(room.h-.1,Math.max(.1,mouse.y))}
+    else c.yaw=((Math.atan2(wy(c.y)-py,px-wx(c.x))*180/Math.PI)+360)%360;
+    if(!pre)baseline=baseline&&baseline;}
+  refresh()});
+cv.addEventListener('mouseleave',()=>{mouse=null;refresh()});
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;
+  document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));refresh()});
+[['fov','fov'],['range','range'],['sigma','sigma']].forEach(([id,k])=>$(id).oninput=e=>{P[k]=+e.target.value;pre=null;refresh()});
+$('bSuggest').onclick=()=>{$('bSuggest').disabled=true;$('bSuggest').textContent='Searching...';
+  setTimeout(()=>{const before=stats(cams);pre=cams.map(c=>({...c}));
+    cams=Core.optimize(cams,P,room,{iters:6000});sugStats={before,after:stats(cams)};
+    $('bSuggest').disabled=false;$('bSuggest').textContent='Suggest better placement';refresh()},30)};
+$('bKeep').onclick=()=>{pre=null;refresh()};
+$('bRevert').onclick=()=>{cams=pre;pre=null;refresh()};
+$('bReset').onclick=()=>{cams=Core.START.map(c=>({...c}));pre=null;refresh()};
+$('bAdd').onclick=()=>{if(cams.length<10){cams.push({x:room.w/2,y:room.h/2,yaw:90});pre=null;refresh()}};
+$('bRem').onclick=()=>{if(cams.length>2){cams.pop();pre=null;refresh()}};
+window.addEventListener('resize',resize);
+baseline=stats(cams);
+// state hooks for scripted checks
+window.__planner={suggest:()=>$('bSuggest').click(),setMouse:(x,y)=>{mouse={x,y};refresh()},setMode:m=>{mode=m;document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));refresh()}};
+resize();
+refresh(); // added after the agent's run: fill the panel at once, not at the first pointer move
+})();
+</script>
+</body>
+</html>

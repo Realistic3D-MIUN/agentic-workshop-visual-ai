@@ -1,0 +1,49 @@
+# Seeing each other across distance: multi-camera light field capture for 3D telepresence
+sub: Proposal to Call 2027:1 of the Nordic Foundation for Immersive Media Research (NFIMR)
+> Invented material. The funder (NFIMR), the call (2027:1) and the budget are invented for an exercise, and no real application is made here. Every reference is a placeholder to be replaced by the applicant after reading the source.
+meta: Applicant: to be named by the applicant | Project period: 24 months | Currency: Swedish kronor (SEK)
+
+## Summary
+We will build a capture rig of sixteen synchronised cameras that records a person as a light field, and a software pipeline that turns the recording into a view-dependent 3D image sent over an ordinary network link in real time. The aim is that two people in different rooms can look at each other and perceive correct depth, parallax and eye contact without wearing a headset. The project runs for 24 months and ends with a user study of paired participants. The results are an open rig design, an open pipeline, and measured limits on latency, bandwidth and perceived quality.
+
+## Background
+A light field records the radiance along rays through a scene, so that new views can be rendered from the recorded rays [R1]. Arrays of cameras have been used to capture light fields of both still and moving scenes [R2]. Compression of multi-view video exploits the similarity between neighbouring cameras [R3]. Telepresence systems with eye contact and correct perspective have been built, but they needed special displays or many cameras [R4], [R5]. Learned scene representations can fill the gaps between sparse cameras [R6]. Whether these methods can be combined within a real-time, low-bandwidth budget is still open [R3], [R6].
+
+## Objectives
+- O1. Build a rig of sixteen synchronised cameras that captures a seated person at 30 frames per second.
+- O2. Reach an end-to-end latency below 150 ms between two sites.
+- O3. Keep the stream below 50 Mbit/s in each direction.
+- O4. Show in a user study that viewers rate depth and eye contact higher than in a single-camera video call.
+
+## Method
+The rig is a half ring of cameras at head height, spaced so that neighbouring views overlap by at least two thirds. A hardware trigger synchronises exposure, and each camera is calibrated against a shared target before every session.
+
+The pipeline has three stages. First, a depth estimate is made per camera and fused into one model of the head and shoulders. Second, the model and a small set of key views are compressed together, so that views between cameras are rebuilt at the receiver. Third, the receiver renders the view for the tracked eye position of the viewer on an ordinary stereo display.
+
+We measure latency with a flashing marker seen by a camera at both ends, bandwidth at the network interface, and quality with a panel of 24 paired participants who each hold a ten-minute conversation in three conditions. The order of conditions is balanced, and the analysis plan is fixed before the first session.
+
+=== page ===
+## Work plan
+- WP1, months 1 to 6: rig design, build and calibration. Output: working rig and open drawings.
+- WP2, months 4 to 14: depth fusion and compression. Output: first end-to-end pipeline on one site.
+- WP3, months 12 to 20: two-site link and latency tuning. Output: measured latency and bandwidth.
+- WP4, months 18 to 24: user study, analysis and release. Output: study report and open release.
+
+Milestones fall at months 6 (rig works), 14 (pipeline works), 20 (link meets O2 and O3) and 24 (study done). If the latency goal is missed at month 20, WP4 runs with the best measured setting and reports the gap.
+
+## Budget
+Costs are in Swedish kronor (SEK). The total requested is 1 440 000 SEK, which is below the ceiling of the call. Personnel is one postdoctoral researcher at 24 months and one engineer at 12 months. Overheads are charged at about 17 percent of direct costs, and the figure is invented like the rest of the budget.
+| Cost item | Amount (SEK)
+| Personnel | 780 000
+| Cameras, trigger hardware and computers | 360 000
+| Travel, participants and publication | 90 000
+| Overheads | 210 000
+|= Total | 1 440 000
+
+## References
+R1: Placeholder, to be replaced by the applicant after reading the source. Intended topic: the light field as a representation of radiance.
+R2: Placeholder, to be replaced by the applicant after reading the source. Intended topic: capture of light fields with camera arrays.
+R3: Placeholder, to be replaced by the applicant after reading the source. Intended topic: compression of multi-view video.
+R4: Placeholder, to be replaced by the applicant after reading the source. Intended topic: telepresence with eye contact on special displays.
+R5: Placeholder, to be replaced by the applicant after reading the source. Intended topic: telepresence with large camera counts.
+R6: Placeholder, to be replaced by the applicant after reading the source. Intended topic: learned scene representations from sparse views.

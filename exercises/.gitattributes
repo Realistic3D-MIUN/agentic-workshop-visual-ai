@@ -1,0 +1,3 @@
+# Keep the exercise data byte for byte; checks compare file hashes.
+1-tool/inbox/* -text
+3-explore/data/* -text
