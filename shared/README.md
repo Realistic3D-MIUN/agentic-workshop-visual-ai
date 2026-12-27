@@ -44,4 +44,3 @@ An agent can do these steps for you. Ask it to read this page first.
 - No unpublished results, and no data from partners or from people.
 - No passwords or keys. Look through the files the agent wrote before you commit them.
 - No papers or other material that you may not spread. Link to them instead.
-- Nothing that tells what is hidden in the data of the exercises. Others will do them after you.

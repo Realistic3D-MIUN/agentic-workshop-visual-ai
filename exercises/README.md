@@ -1,6 +1,15 @@
 # Exercises: let an agent work until a check passes
 
-Three starter kits. Each is a task and a set of guardrails, not a solution. You give an agent (Codex, Claude Code or similar) a copy of one kit folder and let it work until the kit's `check.py` passes. Then you read the result critically, because the check cannot do that for you.
+Three starter kits. Each is a folder in which the parts that the talk describes are already in place, so that you can begin with the work itself:
+
+| In the kit | What it is |
+| --- | --- |
+| The material: `inbox/`, `data/`, or your own papers in `sources/` | What the agent works on |
+| `TASK.md` | What to make, what finished means, a first request to copy, and three levels |
+| `AGENTS.md` | The rules the agent follows |
+| `check.py` | The check that says when the work is finished |
+
+A kit is a task with its guardrails. It is not a solution, and it is not a puzzle: nothing is hidden in the material, and each `TASK.md` says what its data holds. You give an agent (Codex, Claude Code or similar) a copy of one kit folder and let it work until the kit's `check.py` passes. Then you read the result critically, because the check cannot do that for you.
 
 All data in the kits is synthetic. Nothing in them is real, personal or unpublished.
 
