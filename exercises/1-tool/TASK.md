@@ -4,6 +4,21 @@ The `inbox/` folder holds 14 small measurement files from fictional depth-camera
 
 Every file compares a reference distance with the depth the camera reported, for several samples. Your job is to have an agent build a small tool that reads all of them and produces one clean table.
 
+## What is in `inbox/`
+
+Nothing in the files is hidden from you. This is what they hold, and what the tool has to handle:
+
+- **Three sensors.** Every file has a `# serial:` line, and the serial identifies the sensor: `LD2-0071` is the Lumo D2, `AS-0412` the Aster-S and `K3-1180` the Kestrel 3. The `# sensor:` line spells the names in several ways (`LUMO D2`, `LumoD2`, `Aster S`, `KESTREL3`), and the Aster-S is also called `AS-100`.
+- **Dates in seven forms**: `2024-03-07`, `19.03.2024`, `16/04/2024`, `12 March 2024`, `26 Mar 2024`, `March 21, 2024` and `Apr 18, 2024`. Where a date is written with numbers and dots or slashes, the day comes first.
+- **Commas or semicolons** between the columns. One file, `K3 session 09.04.csv`, writes its decimals with a comma.
+- **Millimetres or metres.** The unit is in a `# unit:` line, or in the names of the columns (`true_mm`, `reference_m`, `true [m]`). `Aster_S_0425.csv` has metres in one column and millimetres in the other (`ref_m`, `meas_mm`), and begins with a byte order mark and has Windows line endings.
+- **Different names for the same column.** The sample number is `sample`, `i`, `n` or `id`. `Lumo_D2_2024-04-18.csv` has two columns more (`temp_c`, `notes`), which the table does not use, and one file has a `# operator:` line.
+- **One file without a unit.** `k3_close_range.csv` states no unit anywhere, and its values (20 to 160) do not settle it. The tool refuses it.
+- **One file twice.** `LD2_190324 copy.txt` is a copy of `LD2_190324.txt`, byte for byte.
+- **Missing values.** `Kestrel3_a.csv` has three rows whose measured value is empty, `NA` or `-`.
+
+Read like this, the 14 files give a table of 102 rows.
+
 ## Goal
 
 One command, for example `python tool/tidy.py`, turns everything in `inbox/` into:
@@ -44,7 +59,7 @@ Open your agent in your copy of this folder and send:
 
 ## Levels
 
-**First time.** Understand the files and get a table. Let the agent describe the mess first, read its description and compare it with two or three files yourself. Then let it build the tool. When the check passes, read `out/log.txt` and ask yourself whether you agree with every decision in it.
+**First time.** Understand the files and get a table. Let the agent describe the files first, and compare its description with the list above and with two or three files yourself. Then let it build the tool. When the check passes, read `out/log.txt` and ask yourself whether you agree with every decision in it.
 
 **Comfortable.** Everything above, and also:
 
