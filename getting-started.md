@@ -85,7 +85,7 @@ For a kit:
 
 1. Get this repository. On its page at GitHub, the green button **Code** gives a ZIP file to download, or the address to clone for those who use Git.
 2. Copy one kit folder out of it, to a place of your own, and open your agent in the copy.
-3. Set the permission to ask each time. With reading only the agent cannot make anything, and the Codex app starts that way in a folder without Git. When you have seen how it behaves, let it work in the folder.
+3. Look at the permission. An exercise needs the agent to write files in the copy, and Codex suggests reading only in a folder without Git, as a copied kit is. Let it ask each time, or in a terminal with Codex use the command for working in the folder. When you have seen how it behaves, let it go on with fewer questions.
 4. Send the first request in the kit's `TASK.md`.
 
 If you are unsure which kit, take [1-tool](exercises/1-tool/TASK.md). It needs nothing from you.
