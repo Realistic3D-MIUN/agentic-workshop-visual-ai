@@ -15,12 +15,13 @@ All data in the kits is synthetic. Nothing in them is real, personal or unpublis
 
 ## How to do it
 
-1. Pick one kit from the table below.
-2. Copy the kit folder out of this repository, to a place of your own. Do not work inside the repository, so that your copy of it stays as it came.
-3. Open your agent in the copy. Make sure it can run Python 3 (no packages are needed).
-4. Open `TASK.md` in the copy, and send the agent the request under "First request to copy". Choose a level that suits you: each `TASK.md` has "first time", "comfortable" and "experienced".
-5. When the agent says it is done, run `python check.py` yourself (`python3` on some systems). Do not take its word for it.
-6. Read the result with a critical eye. Passing the check is the start of the review, not the end.
+1. Pick one kit from the table below. If you are unsure, take 1-tool: it needs nothing from you.
+2. Copy the kit folder out of this repository, to a place of your own. Do not work inside the repository, so that your copy of it stays as it came. If you do not have the repository yet, the green button **Code** on its page at GitHub gives a ZIP file to download, or the address to clone.
+3. Open your agent in the copy, and look at the permission before the first request. An exercise needs the agent to write files in the copy, and Codex suggests reading only in a folder without Git, as a copied kit is. Let it ask each time: **Ask for approval** in the Codex app, **Manual** in the Claude app, or `claude --permission-mode default` in a terminal. Codex in a terminal has the command for working in the folder, `codex --sandbox workspace-write --ask-for-approval on-request`. If the agent answers that it may only read, change the permission and ask again. When you have seen how it behaves, **Auto** in either app lets it go on with fewer questions.
+4. Ask the agent: "Is Python 3 installed here? If not, tell me how to install it." The check needs Python 3 and no packages.
+5. Open `TASK.md` in the copy, and send the agent the request under "First request to copy". Choose a level that suits you: each `TASK.md` has "first time", "comfortable" and "experienced".
+6. When the agent says it is done, run `python check.py` yourself, in a terminal opened in the copy (`python3` or `py` on some systems; [getting-started.md](../getting-started.md) says how to open one). Without a terminal, ask the agent: "Run python check.py and show me everything it prints", and look for a line that begins with FAIL. Do not take its word for it.
+7. Read the result with a critical eye. Passing the check is the start of the review, not the end.
 
 If you only chat with AI, you can do the same with copy and paste: give the chat the contents of `TASK.md` and `AGENTS.md` and the files it needs, and run the code it gives you. It is slower, but the check works the same way.
 
