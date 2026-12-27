@@ -9,7 +9,7 @@ A brief, `brief.md`, with the eight sections of `brief-template.md`, and a table
 ## Before you start
 
 1. Choose a question you care about, in your own field.
-2. Put 3 to 8 papers you have read in `sources/` (see `sources/README.md`). A text copy beside each PDF lets the check confirm the quotations.
+2. Put 3 to 8 papers you have read in `sources/` (see `sources/README.md`). A text copy beside each PDF lets the check confirm the quotations; `sources/README.md` says how to make one, also with the agent's help.
 3. Write two or three lines about your question and why you care, in your first message to the agent. Do not paste anything unpublished or personal.
 
 ## What done means
