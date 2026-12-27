@@ -35,7 +35,7 @@ An average over a whole method therefore mixes groups of different sizes. That i
 | `statistic` | One of `n_runs`, `mean_rmse_mm`, `median_rmse_mm`, `min_rmse_mm`, `max_rmse_mm`, `mean_coverage`, `mean_runtime_ms` |
 | `value` | The number, rounded to at most two decimals |
 
-`findings.csv` has no column for `session` or `repeat`, or for any other column of the data that is not in the table above. A finding about a particular session or repeat is therefore given by the scene, distance and lighting that single it out, and explained in `findings.md`.
+`findings.csv` has no column for `session` or `repeat`, or for any other column of the data that is not in the table above. A finding about a particular session or repeat is therefore given by a statistic over the scene and lighting it belongs to, such as `max_rmse_mm` for the atrium in office light, and explained in `findings.md`.
 
 The check recomputes each value from the data and compares. It also checks that the page exists, makes no requests to the internet, is one file (its script and style are inside it, not beside it) and contains the `run_id` of the runs. It does not judge whether a finding is interesting or whether the page is good to use: open the page and try it.
 
